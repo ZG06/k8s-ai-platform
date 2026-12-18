@@ -15,7 +15,7 @@ data "aws_ami" "amazon_linux" {
 
 resource "aws_instance" "ec2_instance" {
   ami                         = data.aws_ami.amazon_linux.id
-  instance_type               = "t3.medium"
+  instance_type               = "m7i-flex.large"
   subnet_id                   = aws_subnet.public_subnet.id
   vpc_security_group_ids      = [aws_security_group.sg_ec2.id]
   user_data_replace_on_change = false
