@@ -19,8 +19,11 @@ resource "aws_iam_role" "ec2_role" {
 data "aws_iam_policy_document" "ec2_permissions" {
   # Bedrock
   statement {
-    effect    = "Allow"
-    actions   = ["bedrock:InvokeModelWithResponseStream"]
+    effect = "Allow"
+    actions = [
+      "bedrock:InvokeModel",
+      "bedrock:InvokeModelWithResponseStream"
+    ]
     resources = ["*"]
   }
 }
