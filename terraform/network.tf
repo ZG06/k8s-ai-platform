@@ -71,10 +71,10 @@ resource "aws_vpc_security_group_egress_rule" "sg_ec2_egress_rule" {
 
 # EC2 security group ingress rule
 resource "aws_vpc_security_group_ingress_rule" "sg_ec2_ingress_rule" {
-  description = "Allow communication via port 80 for Open WebUI"
+  description       = "Allow communication via port 80 for Open WebUI"
   security_group_id = aws_security_group.sg_ec2.id
-  cidr_ipv4 = "0.0.0.0/0"
-  ip_protocol = "tcp"
-  from_port = 80
-  to_port = 80
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  from_port         = 80
+  to_port           = 80
 }
