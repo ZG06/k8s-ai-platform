@@ -25,19 +25,44 @@ jobs:
 
       - name: Apply manifests via SSM
         run: |
+          SCRIPT=$(
+          "set -euo pipefail",
+          "command -v git >/dev/null 2>&1 || dnf install -y git",
+          "if [ ! -d /root/k8s-ai-platform ]; then git clone https://github.com/ZG06/k8s-ai-platform.git /root/k8s-ai-platform; fi",
+          "cd /root/k8s-ai-platform",
+          "git pull origin main",
+          "/usr/local/bin/kubectl apply -f k8s/manifests/namespace.yaml",
+          "# Create secrets only if missing (safe on re-runs; won't overwrite live DB passwords)
+          if ! /usr/local/bin/kubectl get secret postgres-secret -n ai-platform >/dev/null 2>&1; then
+            PG_PASS=$(openssl rand -hex 16)
+            LITELLM_KEY="sk-$(openssl rand -hex 16)"
+            WEBUI_KEY=$(openssl rand -hex 32)
+
+            /usr/local/bin/kubectl create secret generic postgres-secret \
+              -n ai-platform \
+              --from-literal=POSTGRES_PASSWORD="$PG_PASS"
+
+            /usr/local/bin/kubectl create secret generic litellm-secret \
+              -n ai-platform \
+              --from-literal=LITELLM_MASTER_KEY="$LITELLM_KEY" \
+              --from-literal=DATABASE_URL="postgresql://postgres:${PG_PASS}@postgres-service:5432/litellm"
+
+            /usr/local/bin/kubectl create secret generic open-webui-secret \
+              -n ai-platform \
+              --from-literal=WEBUI_SECRET_KEY="$WEBUI_KEY" \
+              --from-literal=OPENAI_API_KEY="$LITELLM_KEY"
+          fi",
+          "/usr/local/bin/kubectl apply -f k8s/manifests/",
+          "/usr/local/bin/kubectl get pods,svc -n ai-platform"
+          EOF
+          )
+          
+          PARAMS=$(jq -n --arg script "$SCRIPT" '{commands: [$script]}')
+
           CMD_ID=$(aws ssm send-command \
             --instance-ids "${{ secrets.EC2_INSTANCE_ID }}" \
             --document-name "AWS-RunShellScript" \
-            --parameters 'commands=[
-              "set -euo pipefail",
-              "command -v git >/dev/null 2>&1 || dnf install -y git",
-              "if [ ! -d /root/k8s-ai-platform ]; then git clone https://github.com/ZG06/k8s-ai-platform.git /root/k8s-ai-platform; fi",
-              "cd /root/k8s-ai-platform",
-              "git pull origin main",
-              "/usr/local/bin/kubectl apply -f k8s/manifests/namespace.yaml",
-              "/usr/local/bin/kubectl apply -f k8s/manifests/",
-              "/usr/local/bin/kubectl get pods,svc -n ai-platform"
-            ]' \
+            --parameters "$PARAMS" \
             --query "Command.CommandId" \
             --output text)
 
