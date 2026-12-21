@@ -30,7 +30,7 @@ jobs:
             --document-name "AWS-RunShellScript" \
             --parameters 'commands=[
               "set -euo pipefail",
-              "if [ ! -d /root/k8s-ai-platform ]; then git clone https://github.com/ZG06/k8s-ai-platform.git /root/k8s-ai-platform; fi"",
+              "if [ ! -d /root/k8s-ai-platform ]; then git clone https://github.com/ZG06/k8s-ai-platform.git /root/k8s-ai-platform; fi",
               "cd /root/k8s-ai-platform",
               "git pull origin main",
               "/usr/local/bin/kubectl apply -f k8s/namespace.yaml",
