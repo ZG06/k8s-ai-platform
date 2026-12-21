@@ -30,6 +30,7 @@ jobs:
             --document-name "AWS-RunShellScript" \
             --parameters 'commands=[
               "set -euo pipefail",
+              "command -v git >/dev/null 2>&1 || dnf install -y git",
               "if [ ! -d /root/k8s-ai-platform ]; then git clone https://github.com/ZG06/k8s-ai-platform.git /root/k8s-ai-platform; fi",
               "cd /root/k8s-ai-platform",
               "git pull origin main",
@@ -44,9 +45,16 @@ jobs:
 
           aws ssm wait command-executed \
             --command-id "$CMD_ID" \
-            --instance-id "${{ secrets.EC2_INSTANCE_ID }}"
+            --instance-id "${{ secrets.EC2_INSTANCE_ID }}" || true
+
+          STATUS=$(aws ssm get-command-invocation \
+            --command-id "$CMD_ID" \
+            --instance-id "${{ secrets.EC2_INSTANCE_ID }}" \
+            --query "Status" --output text)
 
           aws ssm get-command-invocation \
             --command-id "$CMD_ID" \
             --instance-id "${{ secrets.EC2_INSTANCE_ID }}" \
             --query "{Status:Status,Output:StandardOutputContent,Error:StandardErrorContent}"
+
+          test "$STATUS" = "Success"
