@@ -35,7 +35,7 @@ jobs:
               "cd /root/k8s-ai-platform",
               "git pull origin main",
               "/usr/local/bin/kubectl apply -f k8s/namespace.yaml",
-              "/usr/local/bin/kubectl apply -f k8s/",
+              "/usr/local/bin/kubectl apply -f k8s/manifests/",
               "/usr/local/bin/kubectl get pods,svc -n ai-platform"
             ]' \
             --query "Command.CommandId" \
