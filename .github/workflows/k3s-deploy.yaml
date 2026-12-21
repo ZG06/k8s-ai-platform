@@ -34,7 +34,7 @@ jobs:
               "if [ ! -d /root/k8s-ai-platform ]; then git clone https://github.com/ZG06/k8s-ai-platform.git /root/k8s-ai-platform; fi",
               "cd /root/k8s-ai-platform",
               "git pull origin main",
-              "/usr/local/bin/kubectl apply -f k8s/namespace.yaml",
+              "/usr/local/bin/kubectl apply -f k8s/manifests/namespace.yaml",
               "/usr/local/bin/kubectl apply -f k8s/manifests/",
               "/usr/local/bin/kubectl get pods,svc -n ai-platform"
             ]' \
